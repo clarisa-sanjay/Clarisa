@@ -237,5 +237,12 @@
             });
         }
     </script>
+    <script>
+// Kode otomatis untuk mengaktifkan fitur offline di HP
+if (navigator.serviceWorker) {
+  navigator.serviceWorker.register('pwabuilder-sw.js');
+}
+</script>
+
 </body>
 </html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanjay Keluarga App</title><link rel="manifest" href="manifest.json">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; margin: 0; padding: 0; }
+        body { background-color: #121212; color: #ffffff; padding: 15px; }
+        h1, h2 { text-align: center; margin-bottom: 15px; }
+        
+        /* Tombol Menu Utama */
+        .grid-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .btn-menu { background-color: #1e1e1e; border: 2px solid #333; color: white; padding: 25px 10px; font-size: 18px; font-weight: bold; border-radius: 10px; text-align: center; cursor: pointer; }
+        .btn-menu:active { background-color: #333; }
+        
+        /* Halaman & Formulir */
+        .page { display: none; }
+        .active { display: block; }
+        .btn-back { background-color: #555; color: white; padding: 12px 15px; border: none; border-radius: 5px; margin-bottom: 15px; font-size: 16px; width: 100%; font-weight: bold; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 16px; }
+        input, select, textarea { width: 100%; padding: 15px; border-radius: 5px; border: 1px solid #444; background-color: #222; color: white; font-size: 18px; }
+        
+        .btn-submit { background-color: #00cc66; color: white; padding: 15px; border: none; border-radius: 5px; font-size: 18px; font-weight: bold; width: 100%; cursor: pointer; }
+        .btn-submit:active { background-color: #00994c; }
+        
+        /* Tabel & List Data */
+        .total-box { background-color: #222; padding: 15px; border-radius: 5px; margin-bottom: 15px; text-align: center; font-size: 20px; font-weight: bold; color: #00cc66; border: 1px solid #00cc66; }
+        .chart-container { background-color: #1e1e1e; padding: 10px; border-radius: 10px; margin-bottom: 20px; border: 1px solid #333; }
+        
+        .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; background-color: #1e1e1e; font-size: 14px; }
+        th, td { border: 1px solid #333; padding: 12px 8px; text-align: left; }
+        th { background-color: #333; }
+        
+        /* Tombol Hapus */
+        .btn-delete { background-color: #ff3333; color: white; border: none; padding: 5px 8px; border-radius: 3px; cursor: pointer; }
+        .btn-reset { background-color: #aa2222; color: white; padding: 10px; border: none; border-radius: 5px; width: 100%; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="page-home" class="page active">
+        <h1>Sanjay Keluarga</h1>
+        <div class="grid-menu">
+            <div class="btn-menu" onclick="switchPage('page-belanja')">💰<br>Belanja</div>
+            <div class="btn-menu" onclick="switchPage('page-laporan')">📊<br>Laporan & Grafik</div>
+            <div class="btn-menu" onclick="switchPage('page-karyawan')">👥<br>Karyawan</div>
+            <div class="btn-menu" onclick="switchPage('page-stok')">📦<br>Stok</div>
+            <div class="btn-menu" onclick="switchPage('page-toko')">🏪<br>Toko</div>
+            <div class="btn-menu" onclick="switchPage('page-jadwal')">📅<br>Jadwal</div>
+        </div>
+    </div>
+
+    <div id="page-belanja" class="page">
+        <button class="btn-back" onclick="switchPage('page-home')">⬅ Kembali ke Menu</button>
+        <h2>Input Belanja & Pengeluaran</h2>
+        <div class="form-group">
+            <label>Nominal Uang (Rp)</label>
+            <input type="number" id="exp-amount" placeholder="Contoh: 100000">
+        </div>
+        <div class="form-group">
+            <label>Detail Belanja (Opsional)</label>
+            <input type="text" id="exp-detail" placeholder="Contoh: Beli Singkong, Cabai">
+        </div>
+        <button class="btn-submit" onclick="saveExpense()">💾 SIMPAN</button>
+    </div>
+
+    <div id="page-laporan" class="page">
+        <button class="btn-back" onclick="switchPage('page-home')">⬅ Kembali</button>
+        <h2>Perkembangan & Riwayat</h2>
+        
+        <div class="total-box" id="total-expense">Total: Rp 0</div>
+        
+        <div class="chart-container">
+            <canvas id="canvasGrafik"></canvas>
+        </div>
+
+        <h2>Seluruh Data Tabel</h2>
+        <div class="table-responsive">
+            <table id="table-expense">
+                <thead>
+                    <tr>
+                        <th>Tanggal/Jam</th>
+                        <th>Nominal</th>
+                        <th>Detail</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        
+        <button class="btn-reset" onclick="clearAllData()">⚠️ Hapus Semua Data</button>
+    </div>
+
+    <div id="page-karyawan" class="page"><button class="btn-back" onclick="switchPage('page-home')">⬅ Kembali</button><h2>Menu Karyawan</h2><p style="text-align:center;margin-top:20px;">Fitur lapor gaji offline siap dikembangkan di sini.</p></div>
+    <div id="page-stok" class="page"><button class="btn-back" onclick="switchPage('page-home')">⬅ Kembali</button><h2>Menu Stok</h2><p style="text-align:center;margin-top:20px;">Fitur sisa bahan baku offline.</p></div>
+    <div id="page-toko" class="page"><button class="btn-back" onclick="switchPage('page-home')">⬅ Kembali</button><h2>Menu Toko</h2><p style="text-align:center;margin-top:20px;">Fitur titip jual toko offline.</p></div>
+    <div id="page-jadwal" class="page"><button class="btn-back" onclick="switchPage('page-home')">⬅ Kembali</button><h2>Menu Jadwal & Catatan</h2><p style="text-align:center;margin-top:20px;">Fitur agenda offline.</p></div>
+
+    <script>
+        let myChart = null; // Variabel global untuk menyimpan grafik
+
+        // Fungsi pindah halaman
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            if(pageId === 'page-laporan') { 
+                loadExpenses(); 
+            }
+        }
+
+        // Fungsi simpan belanja otomatis dengan tanggal
+        function saveExpense() {
+            const amount = document.getElementById('exp-amount').value;
+            const detail = document.getElementById('exp-detail').value || "-";
+            
+            if(!amount) { alert("Nominal harus diisi!"); return; }
+
+            const now = new Date();
+            const timeString = now.toLocaleDateString('id-ID', {day: 'numeric', month: 'short'}) + ' ' + now.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+
+            const newExpense = { id: Date.now(), date: timeString, amount: parseInt(amount), detail: detail };
+
+            let expenses = JSON.parse(localStorage.getItem('sanjay_expenses')) || [];
+            expenses.push(newExpense);
+            localStorage.setItem('sanjay_expenses', JSON.stringify(expenses));
+
+            document.getElementById('exp-amount').value = '';
+            document.getElementById('exp-detail').value = '';
+            alert("Data Belanja Berhasil Disimpan Offline!");
+            switchPage('page-laporan');
+        }
+
+        // Fungsi memuat riwayat belanja, total, dan merender grafik
+        function loadExpenses() {
+            const expenses = JSON.parse(localStorage.getItem('sanjay_expenses')) || [];
+            const tbody = document.querySelector('#table-expense tbody');
+            const totalBox = document.getElementById('total-expense');
+            
+            tbody.innerHTML = '';
+            let total = 0;
+
+            // Variabel untuk menampung data grafik (maksimal 7 data terakhir agar tidak penuh di HP)
+            let grafikLabels = [];
+            let grafikData = [];
+
+            // Salin array asli lalu balik urutannya untuk tabel (data terbaru di atas)
+            let displayExpenses = [...expenses].reverse();
+
+            displayExpenses.forEach(item => {
+                total += item.amount;
+                const row = `<tr>
+                    <td>${item.date}</td>
+                    <td>Rp ${item.amount.toLocaleString('id-ID')}</td>
+                    <td>${item.detail}</td>
+                    <td><button class="btn-delete" onclick="deleteItem(${item.id})">Hapus</button></td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+
+            totalBox.innerText = `Total: Rp ${total.toLocaleString('id-ID')}`;
+
+            // Ambil 7 pengeluaran terakhir secara kronologis untuk grafik
+            let lastSeven = expenses.slice(-7);
+            lastSeven.forEach(item => {
+                grafikLabels.push(item.date.split(' ')[0]); // Hanya ambil tanggal/bulan
+                grafikData.push(item.amount);
+            });
+
+            // Panggil fungsi pembuat grafik
+            renderChart(grafikLabels, grafikData);
+        }
+
+        // Fungsi menghapus satu baris data
+        function deleteItem(id) {
+            if(confirm("Hapus data belanja ini?")) {
+                let expenses = JSON.parse(localStorage.getItem('sanjay_expenses')) || [];
+                expenses = expenses.filter(item => item.id !== id);
+                localStorage.setItem('sanjay_expenses', JSON.stringify(expenses));
+                loadExpenses();
+            }
+        }
+
+        // Fungsi hapus semua data
+        function clearAllData() {
+            if(confirm("⚠️ PERINGATAN! Anda yakin ingin menghapus SELURUH riwayat data belanja? Data tidak bisa dikembalikan.")) {
+                localStorage.removeItem('sanjay_expenses');
+                loadExpenses();
+            }
+        }
+
+        // Fungsi Pembuat Grafik Garis (Chart.js)
+        function renderChart(labels, data) {
+            const ctx = document.getElementById('canvasGrafik').getContext('2d');
+            
+            // Hancurkan grafik lama jika sudah ada agar tidak tumpang tindih
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Tren Belanja (Rp)',
+                        data: data,
+                        borderColor: '#00cc66',
+                        backgroundColor: 'rgba(0, 204, 102, 0.2)',
+                        borderWidth: 3,
+                        tension: 0.3, // Membuat garis sedikit melengkung halus
+                        pointBackgroundColor: '#ffffff',
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            grid: { color: '#333' },
+                            ticks: { color: '#aaa', font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#aaa', font: { size: 10 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { labels: { color: 'white' } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
